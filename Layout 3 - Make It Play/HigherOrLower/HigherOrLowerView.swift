@@ -18,57 +18,94 @@ struct HigherOrLowerView: View {
         score: 0,
         message: "Will the next card be higher or lower?"
     )
+    
+    // Three decks. New Game deals one of them, chosen at random.
+    let deckOne: [Int] = [7, 3, 10, 1, 8, 12, 5, 9, 2, 11]
+    let deckTwo: [Int] = [4, 9, 6, 13, 2, 8, 11, 5, 1, 10]
+    let deckThree: [Int] = [10, 6, 2, 12, 7, 3, 9, 13, 4, 8]
 
     // MARK: - Computed properties
 
     var body: some View {
-        VStack(spacing: 20) {
+        ZStack {
+                
+            // First layer
+            LinearGradient(
+                colors: [ .black , .gray, .white,  .indigo, .blue,   ],
+                startPoint: .bottomLeading,
+                endPoint: .topTrailing
+            )
+        
+            
+            // Solid background
+//            Rectangle()
+//                .fill(.blue)
+            
+            // Second layer
+            VStack(spacing: 20) {
 
-            // The title and the score, pushed apart.
-            HStack {
-                Text("Higher or Lower")
-                    .font(.title2)
+                // The title and the score, pushed apart.
+                HStack {
+                    Text("Higher or Lower")
+                        .font(.title2)
+                    Spacer()
+                    Text("Score: \(game.score)")
+                        .font(.title2)
+                }
+
                 Spacer()
-                Text("Score: \(game.score)")
-                    .font(.title2)
-            }
 
-            Spacer()
+                // The card showing now.
+                Text("\(game.currentCard)")
+                    .font(.system(size: 80))
+                    .foregroundStyle(Color.black)
+                    .frame(width: 120, height: 180)
+                    .background {
+                        LinearGradient(colors: [.orange, .red, .orange, .yellow,], startPoint: .bottom, endPoint: .top)
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: 16))
 
-            // The card showing now.
-            Text("\(game.currentCard)")
-                .font(.system(size: 80))
-                .foregroundStyle(Color.black)
-                .frame(width: 120, height: 180)
-                .background(Color.white)
-                .clipShape(RoundedRectangle(cornerRadius: 16))
+                // A message for the player.
+                Text(game.message)
+                
+                // A hint.
+                Text(higherHint)
 
-            // A message for the player.
-            Text(game.message)
+                Spacer()
 
-            Spacer()
+                // The two guesses, side by side.
+                // Each button is off when there is no next card.
+                HStack {
+                    Button("Higher") {
+                        guessHigher()
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(!game.hasNextCard)
 
-            // The two guesses, side by side.
-            // Each button is off when there is no next card.
-            HStack {
-                Button("Higher") {
-                    guessHigher()
+                    Button("Lower") {
+                        guessLower()
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(!game.hasNextCard)
+                    // Starts again with one of the three decks.
+                    Button("New Game") {
+                        startNewGame()
+                    }
                 }
-                .buttonStyle(.borderedProminent)
-                .disabled(!game.hasNextCard)
-
-                Button("Lower") {
-                    guessLower()
-                }
-                .buttonStyle(.borderedProminent)
-                .disabled(!game.hasNextCard)
+                
             }
-
+            .padding()
         }
-        .padding()
         .frame(width: 420, height: 480)
     }
 
+    
+    // A hint: how many cards in the deck are higher than the current card.
+    var higherHint: String {
+        let higher: Int = higherCount(cards: game.cards, current: game.currentCard)
+        return "Higher cards in this deck: \(higher)"
+    }
+    
     // MARK: - Functions
 
     // Runs when the player clicks Higher.
@@ -100,8 +137,32 @@ struct HigherOrLowerView: View {
             game.message = "Game over. Your score is \(game.score)."
         }
     }
+    // Runs when the player clicks New Game.
+    // Chooses one of the three decks at random, and starts a new game with it.
+    func startNewGame() {
+        let deckNumber: Int = Int.random(in: 1...3)
+        var newCards: [Int] = deckOne
+        // Use deckTwo when deckNumber is 2, and deckThree when it is 3.
+        if deckNumber == 2 {
+            newCards = deckTwo
+        } else if deckNumber == 3 {
+            newCards = deckThree
+        }
+        game = Game(
+            cards: newCards,
+            position: 0,
+            score: 0,
+            message: "Will the next card be higher or lower?"
+        )
+    }
+    
+    // Runs when the player clicks New Game.
+    // Chooses one of the three decks at random, and starts a new game with it.
 }
+
 
 #Preview {
     HigherOrLowerView()
 }
+
+
